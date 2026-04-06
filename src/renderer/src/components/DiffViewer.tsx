@@ -69,7 +69,7 @@ function DiffViewer({ file, projectSelect }: DiffViewerProps): React.JSX.Element
     <div className="h-full flex flex-col w-[159vh]">
       {file && (
         <div className="px-4 py-2 border-b border-gray-700 bg-gray-800">
-          <h3 className="text-sm font-medium text-gray-200 truncate">{file}</h3>
+          <h3 className="ml-2 text-md font-semibold text-white truncate">{file}</h3>
         </div>
       )}
       <div className="flex-1 overflow-auto p-4 font-mono text-md text-black">

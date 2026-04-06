@@ -7,7 +7,11 @@ const api = {
   getProjectStatus: (projectPath: string): Promise<ApiResult<ProjectStatusResponse>> =>
     ipcRenderer.invoke('getProjectStatus', projectPath),
   getFileDiff: (projectPath: string, filePath: string): Promise<ApiResult<FileDiffResponse>> =>
-    ipcRenderer.invoke('getFileDiff', projectPath, filePath)
+    ipcRenderer.invoke('getFileDiff', projectPath, filePath),
+  getStatusGit: (projectPath: string): Promise<ApiResult<boolean>> =>
+    ipcRenderer.invoke('checkGitStatus', projectPath),
+  gitInit: (projectPath: string): Promise<ApiResult<boolean>> =>
+    ipcRenderer.invoke('gitInit', projectPath)
 }
 
 if (process.contextIsolated) {

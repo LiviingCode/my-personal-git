@@ -6,6 +6,21 @@ const gitService = new GitService()
 
 export function registerGitHandlers(): void {
   ipcMain.handle(
+    'checkGitStatus',
+    async (_event, projectPath: string): Promise<ApiResult<boolean>> => {
+      try {
+        const statusGit = await gitService.isGitRepository(projectPath)
+        return {
+          data: statusGit,
+          error: ''
+        }
+      } catch (err) {
+        return { error: err instanceof Error ? err.message : 'Erro ao buscar status do projeto' }
+      }
+    }
+  )
+
+  ipcMain.handle(
     'getProjectStatus',
     async (_event, projectPath: string): Promise<ApiResult<ProjectStatusResponse>> => {
       try {
@@ -37,4 +52,15 @@ export function registerGitHandlers(): void {
       }
     }
   )
+
+  ipcMain.handle('gitInit', async (_event, projectPath: string): Promise<ApiResult<boolean>> => {
+    try {
+      const response = await gitService.getGitInit(projectPath)
+      return {
+        data: response.success
+      }
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : 'Erro Ao iniciar Projeto Git' }
+    }
+  })
 }

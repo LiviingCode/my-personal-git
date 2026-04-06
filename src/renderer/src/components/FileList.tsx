@@ -9,20 +9,7 @@ interface FileListProps {
   loading?: boolean
 }
 
-function FileList({
-  files,
-  selectedFile,
-  onSelectFile,
-  loading
-}: FileListProps): React.JSX.Element {
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-32">
-        <div className="text-gray-400 text-sm">Carregando arquivos...</div>
-      </div>
-    )
-  }
-
+function FileList({ files, selectedFile, onSelectFile }: FileListProps): React.JSX.Element {
   if (!files?.length) {
     return (
       <div className="flex items-center justify-center h-32">

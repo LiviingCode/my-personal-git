@@ -30,6 +30,18 @@ export class GitService {
     return git
   }
 
+  async isGitRepository(projectPath: string): Promise<boolean> {
+    const safePath = this.validatePath(projectPath)
+    const git = simpleGit(safePath)
+
+    const isRepo = await git.checkIsRepo()
+    if (!isRepo) {
+      return false
+    }
+
+    return true
+  }
+
   async getProjectDiff(projectPath: string): Promise<string> {
     const safePath = this.validatePath(projectPath)
     const git = await this.getGitInstance(safePath)
@@ -76,5 +88,15 @@ export class GitService {
     const safePath = this.validatePath(projectPath)
     const git = await this.getGitInstance(safePath)
     return await git.status()
+  }
+
+  async getGitInit(projectPath: string): Promise<{ success: boolean; error?: string }> {
+    try {
+      const git = simpleGit(projectPath)
+      await git.init()
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
   }
 }

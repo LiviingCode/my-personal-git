@@ -8,6 +8,8 @@ declare global {
       selectFolder: () => Promise<string>
       getProjectStatus: (projectPath: string) => Promise<ApiResult<ProjectStatusResponse>>
       getFileDiff: (projectPath: string, filePath: string) => Promise<ApiResult<FileDiffResponse>>
+      getStatusGit: (projectPath: string) => Promise<ApiResult<boolean>>
+      gitInit: (projectPath: string) => Promise<ApiResult<boolean>>
     }
   }
 }

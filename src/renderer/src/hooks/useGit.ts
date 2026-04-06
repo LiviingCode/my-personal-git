@@ -1,12 +1,8 @@
 import { FileStatus } from '@renderer/types'
 import { useState, useCallback } from 'react'
-interface GitState {
-  loading: boolean
-  error: string | null
-}
 
 interface UseGitReturn {
-  projectState: GitState
+  error: string | undefined
   fetchProjectStatus: (
     projectPath: string,
     setFiles: (files: FileStatus[]) => void
@@ -14,17 +10,8 @@ interface UseGitReturn {
   clearError: () => void
 }
 
-const INITIAL_STATE: GitState = {
-  loading: false,
-  error: null
-}
-
 export function useGit(): UseGitReturn {
-  const [state, setState] = useState<GitState>(INITIAL_STATE)
-
-  const updateState = useCallback((partial: Partial<GitState>): void => {
-    setState((prev) => ({ ...prev, ...partial }))
-  }, [])
+  const [error, setError] = useState<string>()
 
   const fetchProjectStatus = useCallback(
     async (folderValue: string, setFiles: (files: FileStatus[]) => void): Promise<void> => {
@@ -37,18 +24,18 @@ export function useGit(): UseGitReturn {
         setFiles(response.data.files)
       } else {
         console.log('erro', response.error)
-        setState((prev) => ({ ...prev, error: response.error! }))
+        setError(response.error)
       }
     },
     []
   )
 
   const clearError = useCallback((): void => {
-    updateState({ error: null })
-  }, [updateState])
+    setError(undefined)
+  }, [])
 
   return {
-    projectState: state,
+    error,
     fetchProjectStatus,
     clearError
   }
