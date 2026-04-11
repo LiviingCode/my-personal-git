@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, memo } from 'react'
+import { useState, useEffect, useCallback, memo, useRef } from 'react'
 import { parseDiff, FileData, Diff, Hunk } from 'react-diff-view'
 
 interface DiffViewerProps {
@@ -8,18 +8,18 @@ interface DiffViewerProps {
 
 function DiffViewer({ file, projectSelect }: DiffViewerProps): React.JSX.Element {
   const [loading, setLoading] = useState(false)
-  const [files, setFiles] = useState<FileData[]>([])
+  const [renderFiles, setRenderFiles] = useState<FileData[]>([])
   const [error, setError] = useState<string | null>(null)
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const handleDiff = useCallback(async () => {
     if (!file || !projectSelect) return
     setLoading(true)
     setError(null)
-    setFiles([])
     try {
       const response = await window.api.getFileDiff(projectSelect, file)
       const rawDiff = response.data?.diff
       if (rawDiff) {
-        setFiles(parseDiff(rawDiff))
+        setRenderFiles(parseDiff(rawDiff))
       }
     } catch (err) {
       console.error(err)
@@ -30,10 +30,35 @@ function DiffViewer({ file, projectSelect }: DiffViewerProps): React.JSX.Element
   }, [file, projectSelect])
 
   useEffect(() => {
+    if (!file || !projectSelect) return
+    const schedule = (): void => {
+      timeoutRef.current = setTimeout(async () => {
+        try {
+          const response = await window.api.getFileDiff(projectSelect, file)
+          const rawDiff = response.data?.diff
+          if (rawDiff) {
+            setRenderFiles(parseDiff(rawDiff))
+          }
+        } catch (err) {
+          console.error(err)
+          setError('Erro ao carregar o diff. Tente novamente.')
+        }
+        schedule()
+      }, 3000)
+    }
+
+    schedule()
+
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    }
+  }, [file, projectSelect])
+
+  useEffect(() => {
     handleDiff()
   }, [handleDiff])
 
-  if (loading && !files) {
+  if (loading && !renderFiles) {
     return (
       <div className="flex items-center justify-center h-full min-h-32">
         <div className="text-gray-400 text-sm animate-pulse">Carregando diff...</div>
@@ -57,7 +82,7 @@ function DiffViewer({ file, projectSelect }: DiffViewerProps): React.JSX.Element
     )
   }
 
-  if (!files) {
+  if (!renderFiles) {
     return (
       <div className="flex items-center justify-center h-full min-h-32">
         <div className="text-gray-500 text-sm">Selecione um arquivo para ver o diff</div>
@@ -66,15 +91,15 @@ function DiffViewer({ file, projectSelect }: DiffViewerProps): React.JSX.Element
   }
 
   return (
-    <div className="h-full flex flex-col w-[159vh]">
+    <div className="h-full flex flex-col min-w-[159vh]">
       {file && (
         <div className="px-4 py-2 border-b border-gray-700 bg-gray-800">
           <h3 className="ml-2 text-md font-semibold text-white truncate">{file}</h3>
         </div>
       )}
       <div className="flex-1 overflow-auto p-4 font-mono text-md text-black">
-        {files &&
-          files.map(({ oldRevision, newRevision, type, hunks }) => (
+        {renderFiles &&
+          renderFiles.map(({ oldRevision, newRevision, type, hunks }) => (
             <Diff
               key={`${oldRevision}-${newRevision}`}
               viewType="unified"
